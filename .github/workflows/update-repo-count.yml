@@ -2,7 +2,7 @@ name: Update GitHub Profile Metrics
 
 on:
   schedule:
-    - cron: '0 0 * * *' # Berjalan otomatis setiap hari sekali
+    - cron: '0 0 * * *' # Berjalan otomatis setiap hari sekali (UTC)
   workflow_dispatch: # Bisa dijalankan manual
 
 permissions:
@@ -21,21 +21,23 @@ jobs:
           GH_TOKEN: ${{ secrets.METRIC_TOKEN }}
         run: |
           # 1. Hitung total keseluruhan repo
-          TOTAL_REPOS=$(gh repo list --limit 1000 --json name --jq '. | length')
-          echo "TOTAL=$TOTAL_REPOS" >> $GITHUB_OUTPUT
+          TOTAL_REPOS=$(gh repo list --limit 1000 --json name --jq 'length')
+          echo "TOTAL=$TOTAL_REPOS" >> "$GITHUB_OUTPUT"
 
-          # 2. Ambil daftar repo lalu urutkan dari updatedAt paling baru sebelum ambil 10 teratas
-          gh repo list --limit 100 --json name,updatedAt,isPrivate \
-            | jq 'sort_by(.updatedAt) | reverse | .[:10]' > repos.json
+          # 2. Ambil semua repo, urutkan dari pushedAt (fallback updatedAt) paling baru, lalu ambil 10 teratas
+          gh repo list --limit 1000 --json name,pushedAt,updatedAt,isPrivate \
+            | jq 'sort_by(.pushedAt // .updatedAt) | reverse | .[:10]' > repos.json
 
+          echo "=== Debug: Total Repos ==="
+          echo "$TOTAL_REPOS"
           echo "=== Debug: Top 10 Repos JSON ==="
           cat repos.json
 
-          # 3. Proses JSON menggunakan jq dengan struktur array agar bebas error escaping
+          # 3. Format output HTML
           {
             echo "### 🔥 Top 10 Active Repositories (Past Year):"
             echo "<ul>"
-            jq -r '.[] | [ .name, (if .isPrivate then "🔒 (Private)" else "🌐 (Public)" end), .updatedAt[0:10] ] | "  <li><strong>\(.[0])</strong> \(.[1]) — <em>Last active: \(.[2])</em></li>"' repos.json
+            jq -r '.[] | [ .name, (if .isPrivate then "🔒 (Private)" else "🌐 (Public)" end), ((.pushedAt // .updatedAt)[0:10]) ] | "  <li><strong>\(.[0])</strong> \(.[1]) — <em>Last active: \(.[2])</em></li>"' repos.json
             echo "</ul>"
           } > top_repos.txt
 
@@ -44,7 +46,7 @@ jobs:
 
       - name: Update README.md
         run: |
-          TOTAL_REPOS=${{ steps.fetch_metrics.outputs.TOTAL }}
+          TOTAL_REPOS="${{ steps.fetch_metrics.outputs.TOTAL }}"
 
           if ! grep -q "<!-- REPO_COUNT_START -->" README.md || ! grep -q "<!-- REPO_COUNT_END -->" README.md; then
             echo "Error: Marker REPO_COUNT tidak lengkap di README.md!"
