@@ -10,9 +10,9 @@
 <!-- TOP_REPOS_START -->
 ### 🔥 Top 10 Active Repositories (Past Year):
 <ul>
+  <li><strong>bougelscreamo</strong> 🌐 (Public) — <em>Last active: 2026-12-25</em></li>
   <li><strong>LimaERP-FE</strong> 🔒 (Private) — <em>Last active: 2026-12-24</em></li>
   <li><strong>LimaERP-BE</strong> 🔒 (Private) — <em>Last active: 2026-12-24</em></li>
-  <li><strong>bougelscreamo</strong> 🌐 (Public) — <em>Last active: 2026-12-24</em></li>
   <li><strong>RWM-Mobile</strong> 🔒 (Private) — <em>Last active: 2026-12-23</em></li>
   <li><strong>RWM-BE</strong> 🔒 (Private) — <em>Last active: 2026-12-22</em></li>
   <li><strong>RWM-FE</strong> 🔒 (Private) — <em>Last active: 2026-12-22</em></li>
